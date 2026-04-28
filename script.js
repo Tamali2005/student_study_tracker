@@ -232,7 +232,9 @@
     legLeft.textContent = left;
   }
 
-  // ── AI CHATBOT (No API — Smart Rule Engine) ──
+  // ── AI CHATBOT (Gemini API + Smart Rule Engine Fallback) ──
+  const GEMINI_KEY = 'AIzaSyAKIEmSflJuSx8S-zWiDz3jot30sqBX0C4';
+  let aiChatHistory = [];
   let chatOpen = false;
 
   function toggleChatbox() {
@@ -395,7 +397,7 @@
     return fallbacks[Math.floor(Math.random() * fallbacks.length)];
   }
 
-  function sendAiMsg() {
+  async function sendAiMsg() {
     const inp = document.getElementById('aiChatInput');
     const msg = inp.value.trim();
     if (!msg) return;
@@ -403,18 +405,66 @@
     inp.value = '';
     appendAiMsg('user', msg);
     document.getElementById('quickChips').style.display = 'none';
+    aiChatHistory.push({ role: 'user', content: msg });
 
     const sendBtn = document.getElementById('aiSendBtn');
     sendBtn.disabled = true;
     const typingDiv = appendAiMsg('bot', '', true);
 
-    // Simulate thinking delay (400–900ms)
-    const delay = 400 + Math.random() * 500;
-    setTimeout(() => {
-      const reply = getAIReply(msg);
-      typingDiv.remove();
-      appendAiMsg('bot', reply);
-      sendBtn.disabled = false;
-      inp.focus();
-    }, delay);
+    // Build task context
+    const total  = tasks.length;
+    const done   = tasks.filter(t => t.done).length;
+    const pct    = total ? Math.round((done / total) * 100) : 0;
+    const high   = tasks.filter(t => t.pri === 'high'   && !t.done).map(t => t.text);
+    const medium = tasks.filter(t => t.pri === 'medium' && !t.done).map(t => t.text);
+    const low    = tasks.filter(t => t.pri === 'low'    && !t.done).map(t => t.text);
+
+    const systemContext = `You are Taskflow AI, a friendly and smart productivity assistant embedded in a to-do app.
+You have access to the user's current task data:
+- Total tasks: ${total}, Completed: ${done} (${pct}%)
+- Pending High priority tasks: ${high.join(', ') || 'none'}
+- Pending Medium priority tasks: ${medium.join(', ') || 'none'}
+- Pending Low priority tasks: ${low.join(', ') || 'none'}
+Be concise, warm, and helpful. If the user asks in Bengali, reply in Bengali. If in English, reply in English.
+Keep responses short (3-5 sentences max). Use emojis sparingly.`;
+
+    // Build Gemini multi-turn contents
+    const geminiContents = [];
+    if (aiChatHistory.length === 1) {
+      geminiContents.push({ role: 'user', parts: [{ text: systemContext + '\n\nUser: ' + msg }] });
+    } else {
+      geminiContents.push({ role: 'user', parts: [{ text: systemContext }] });
+      geminiContents.push({ role: 'model', parts: [{ text: 'Understood! I have full access to your task data. How can I help?' }] });
+      for (const m of aiChatHistory) {
+        geminiContents.push({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] });
+      }
+    }
+
+    let reply = '';
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: geminiContents })
+        }
+      );
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!reply) throw new Error('Empty response');
+      aiChatHistory.push({ role: 'assistant', content: reply });
+      if (aiChatHistory.length > 20) aiChatHistory = aiChatHistory.slice(-20);
+    } catch(e) {
+      // Silent fallback — no error shown to user
+      reply = getAIReply(msg);
+      // Remove failed user msg from history so retry works clean
+      aiChatHistory.pop();
+    }
+
+    typingDiv.remove();
+    appendAiMsg('bot', reply);
+    sendBtn.disabled = false;
+    inp.focus();
   }
