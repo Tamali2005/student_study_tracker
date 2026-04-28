@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taskflow — Premium To-Do</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar">
+  <div class="nav-brand" onclick="goHome()">TASKFLOW</div>
+  <div class="nav-center" id="navCenter">
+    <button class="nav-link active-link" onclick="scrollTo_('home',this)">Home</button>
+    <button class="nav-link" onclick="scrollTo_('about',this)">About</button>
+    <button class="nav-link" onclick="scrollTo_('features',this)">Features</button>
+    <button class="nav-link" onclick="scrollTo_('contact',this)">Contact</button>
+  </div>
+  <div class="nav-right">
+    <label class="theme-toggle"><input type="checkbox" id="themeToggle" onchange="toggleTheme(this)"/>
+      <div class="toggle-track"><span class="icon">🌙</span><span class="icon">☀️</span></div>
+      <div class="toggle-thumb"></div>
+    </label>
+    <button class="nav-btn ghost d-only" id="nbLogin" onclick="showPage('login')">Login</button>
+    <button class="nav-btn d-only" id="nbSignup" onclick="showPage('register')">Get Started</button>
+    <button class="nav-btn ghost d-only" id="nbLogout" onclick="doLogout()" style="display:none">Logout</button>
+    <button class="hamburger" onclick="toggleMenu()" id="hbtn"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="nav-link" onclick="scrollTo_('home',null);toggleMenu()">Home</button>
+  <button class="nav-link" onclick="scrollTo_('about',null);toggleMenu()">About</button>
+  <button class="nav-link" onclick="scrollTo_('features',null);toggleMenu()">Features</button>
+  <button class="nav-link" onclick="scrollTo_('contact',null);toggleMenu()">Contact</button>
+  <button class="nav-btn ghost" id="mmLogin" onclick="showPage('login');toggleMenu()">Login</button>
+  <button class="nav-btn" id="mmSignup" onclick="showPage('register');toggleMenu()">Get Started</button>
+  <button class="nav-btn ghost" id="mmLogout" onclick="doLogout();toggleMenu()" style="display:none">Logout</button>
+</div>
+
+<!-- ══ HOME PAGE ══ -->
+<div class="page home-page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero" id="sec-home">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><div class="badge-dot"></div>✦ Now with AI Assistant — Powered by Claude</div>
+      <h1 class="hero-title">Organize Tasks.<br><span>Think Smarter.</span></h1>
+      <p class="hero-sub">Taskflow is your premium to-do app with a built-in AI assistant. Set priorities, track progress, and get smart insights — all in one beautiful place.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('register')">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Start for Free
+        </button>
+        <button class="btn-secondary" onclick="document.getElementById('sec-ai').scrollIntoView({behavior:'smooth'})">✦ Explore AI Features →</button>
+      </div>
+
+      <!-- Mini chat preview in hero -->
+      <div class="hero-chat-preview">
+        <div class="hero-chat-card">
+          <div class="hero-chat-head">
+            <div class="hero-chat-avatar">✦</div>
+            <div>
+              <div class="hero-chat-name">Taskflow AI</div>
+              <div class="hero-chat-status">Online · Ready to help</div>
+            </div>
+          </div>
+          <div class="hc-msg">
+            <div class="hc-av bot">✦</div>
+            <div class="hc-bubble">আজকে তোমার 3টা high priority task বাকি আছে। সবচেয়ে আগে "Client report" শেষ করো! 🎯</div>
+          </div>
+          <div class="hc-msg user">
+            <div class="hc-av usr">👤</div>
+            <div class="hc-bubble">আমার সবচেয়ে urgent task কোনটা?</div>
+          </div>
+          <div class="hc-msg">
+            <div class="hc-av bot">✦</div>
+            <div class="hc-bubble hc-typing"><div class="hc-dot"></div><div class="hc-dot"></div><div class="hc-dot"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-band">
+    <div class="stats-band-inner">
+      <div class="band-item"><div class="band-val">10K+</div><div class="band-lbl">Active Users</div></div>
+      <div class="band-item"><div class="band-val">500K+</div><div class="band-lbl">Tasks Completed</div></div>
+      <div class="band-item"><div class="band-val">99.9%</div><div class="band-lbl">Uptime</div></div>
+      <div class="band-item"><div class="band-val">4.9★</div><div class="band-lbl">User Rating</div></div>
+    </div>
+  </div>
+
+  <!-- AI SECTION -->
+  <div class="ai-section" id="sec-ai">
+    <div class="ai-section-inner">
+      <div class="ai-section-text">
+        <div class="ai-section-tag">✦ AI Assistant</div>
+        <h2 class="ai-section-title">Your personal<br><span>productivity coach</span></h2>
+        <p class="ai-section-desc">Taskflow's built-in AI assistant understands your tasks, priorities, and workload — then gives you smart, actionable advice to help you get more done.</p>
+        <div class="ai-feature-list">
+          <div class="ai-feat-item">
+            <div class="ai-feat-check">✓</div>
+            <div class="ai-feat-text"><strong>Task analysis</strong> — Get instant insights on your workload and what to tackle first.</div>
+          </div>
+          <div class="ai-feat-item">
+            <div class="ai-feat-check">✓</div>
+            <div class="ai-feat-text"><strong>Priority recommendations</strong> — AI reviews your tasks and suggests what's most urgent.</div>
+          </div>
+          <div class="ai-feat-item">
+            <div class="ai-feat-check">✓</div>
+            <div class="ai-feat-text"><strong>Bengali & English</strong> — Chat in any language, AI responds in the same.</div>
+          </div>
+          <div class="ai-feat-item">
+            <div class="ai-feat-check">✓</div>
+            <div class="ai-feat-text"><strong>Always available</strong> — Ask anything anytime with the floating chat button.</div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="showPage('register')">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Try AI for Free
+        </button>
+      </div>
+
+      <!-- AI Demo -->
+      <div class="ai-demo-card">
+        <div class="ai-demo-header">
+          <div class="ai-demo-avatar">✦</div>
+          <div class="ai-demo-info">
+            <div class="name">Taskflow AI</div>
+            <div class="status">Online · Powered by Claude</div>
+          </div>
+        </div>
+        <div class="ai-demo-msgs">
+          <div class="ai-dm">
+            <div class="ai-dm-av bot">✦</div>
+            <div class="ai-dm-bubble">নমস্কার! 👋 আমি তোমার tasks analyze করতে পারি। কী জানতে চাও?</div>
+          </div>
+          <div class="ai-dm user">
+            <div class="ai-dm-av usr">👤</div>
+            <div class="ai-dm-bubble">আজকে কোন task আগে করা উচিত?</div>
+          </div>
+          <div class="ai-dm">
+            <div class="ai-dm-av bot">✦</div>
+            <div class="ai-dm-bubble">তোমার 2টা high priority task আছে — "Design mockup" এবং "Team meeting prep"। আমি suggest করব Design mockup দিয়ে শুরু করো, কারণ এটা deadline-এর কাছাকাছি। 🎯</div>
+          </div>
+          <div class="ai-dm user">
+            <div class="ai-dm-av usr">👤</div>
+            <div class="ai-dm-bubble">Time management tips দাও</div>
+          </div>
+          <div class="ai-dm">
+            <div class="ai-dm-av bot">✦</div>
+            <div class="ai-dm-bubble">তোমার progress দেখে মনে হচ্ছে সকালে focus time রাখলে ভালো হবে। High priority tasks সকালে, low priority বিকেলে করো। ✨</div>
+          </div>
+        </div>
+        <div class="ai-demo-input">
+          <div class="ai-demo-inp-box">Ask anything about your tasks…</div>
+          <div class="ai-demo-send">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9-7-9-7v5H3v4h9v5z"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="section-wrap" id="sec-features">
+    <div class="section-head">
+      <span class="section-tag">✦ Features</span>
+      <h2 class="section-title">Everything you need to stay productive</h2>
+      <p class="section-sub">Simple, powerful, and beautifully designed for modern workflows.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card ai-card">
+        <div class="feat-icon">✦</div>
+        <div class="feat-title">AI Assistant <span class="feat-new-badge">NEW</span></div>
+        <div class="feat-desc">Chat with your personal AI coach. Analyze tasks, get priority recommendations, and productivity tips — in Bengali or English.</div>
+      </div>
+      <div class="feat-card"><div class="feat-icon">⚡</div><div class="feat-title">Priority Levels</div><div class="feat-desc">Tag tasks as High, Medium, or Low priority. Always know what needs attention first.</div></div>
+      <div class="feat-card"><div class="feat-icon">📊</div><div class="feat-title">Progress Tracking</div><div class="feat-desc">Visual progress bar, pie chart, and live stats keep you motivated and on track every day.</div></div>
+      <div class="feat-card"><div class="feat-icon">🌙</div><div class="feat-title">Dark & Light Mode</div><div class="feat-desc">Switch themes instantly. Your preference is saved automatically for every session.</div></div>
+      <div class="feat-card"><div class="feat-icon">🔍</div><div class="feat-title">Smart Filters</div><div class="feat-desc">Filter by status or priority. Find any task in seconds with one click.</div></div>
+      <div class="feat-card"><div class="feat-icon">📱</div><div class="feat-title">Mobile Friendly</div><div class="feat-desc">Perfectly responsive on any screen — phone, tablet, or desktop.</div></div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="steps-wrap" id="sec-about">
+    <div class="section-head">
+      <span class="section-tag">✦ How it works</span>
+      <h2 class="section-title">Up and running in 3 steps</h2>
+      <p class="section-sub">No setup, no credit card. Just sign up and start organizing your day.</p>
+    </div>
+    <div class="steps-list">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div><div class="step-title">Create your account</div><div class="step-desc">Register in seconds — just your name, email and password. Free forever, no credit card needed.</div></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div><div class="step-title">Add your tasks & set priorities</div><div class="step-desc">Type a task, pick a priority level, and hit Add. Tasks are saved instantly and sorted by importance.</div></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div><div class="step-title">Chat with your AI assistant</div><div class="step-desc">Open the ✦ button on your dashboard. Ask your AI anything — what to focus on, progress insights, or time management tips.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="testimonials-wrap">
+    <div class="section-head">
+      <span class="section-tag">✦ Loved by users</span>
+      <h2 class="section-title">What people are saying</h2>
+      <p class="section-sub">Thousands of people use Taskflow every day to stay on top of their work.</p>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"The AI assistant is a game changer. I just ask 'what should I work on?' and it tells me exactly what's urgent based on my actual tasks."</div>
+        <div class="testi-author">
+          <div class="testi-av">👨‍💻</div>
+          <div><div class="testi-name">Arjun Sharma</div><div class="testi-role">Software Engineer</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"বাংলায় কথা বলতে পারি AI-এর সাথে — এটা সত্যিই অসাধারণ। Taskflow ছাড়া আমার দিন কল্পনাই করতে পারি না।"</div>
+        <div class="testi-author">
+          <div class="testi-av">👩‍🎨</div>
+          <div><div class="testi-name">Priya Das</div><div class="testi-role">UX Designer</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"Clean UI, powerful features, and the AI chatbot makes it feel like having a personal productivity coach available 24/7. Absolutely love it."</div>
+        <div class="testi-author">
+          <div class="testi-av">👨‍🏫</div>
+          <div><div class="testi-name">Rahul Mehta</div><div class="testi-role">Product Manager</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <section class="cta-section" id="sec-contact">
+    <div class="cta-inner">
+      <div class="cta-glow"></div>
+      <span class="cta-icon">✦</span>
+      <h2 class="cta-title">Ready to work <span>smarter?</span></h2>
+      <p class="cta-sub">Join thousands of people who use Taskflow + AI to stay focused, organized, and productive every single day.</p>
+      <div class="cta-btns">
+        <button class="btn-primary" onclick="showPage('register')">
+          <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Create Free Account
+        </button>
+        <button class="btn-secondary" onclick="showPage('login')">Sign In →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand">TASKFLOW</div>
+          <div class="footer-desc">Your premium AI-powered to-do app. Organize your day and crush your goals — beautifully.</div>
+          <div class="footer-ai-badge">✦ Powered by Claude AI</div>
+        </div>
+        <div>
+          <div class="footer-col-title">Product</div>
+          <div class="footer-links">
+            <button class="footer-link" onclick="document.getElementById('sec-ai').scrollIntoView({behavior:'smooth'})">AI Features</button>
+            <button class="footer-link" onclick="document.getElementById('sec-features').scrollIntoView({behavior:'smooth'})">All Features</button>
+            <button class="footer-link" onclick="showPage('register')">Get Started</button>
+            <button class="footer-link" onclick="showPage('login')">Login</button>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Company</div>
+          <div class="footer-links">
+            <button class="footer-link" onclick="document.getElementById('sec-about').scrollIntoView({behavior:'smooth'})">About</button>
+            <button class="footer-link" onclick="document.getElementById('sec-contact').scrollIntoView({behavior:'smooth'})">Contact</button>
+            <button class="footer-link">Blog</button>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Legal</div>
+          <div class="footer-links">
+            <button class="footer-link">Privacy Policy</button>
+            <button class="footer-link">Terms of Use</button>
+            <button class="footer-link">Cookies</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2025 Taskflow. Made with ♥ &amp; AI</div>
+        <div class="footer-socials">
+          <div class="soc-btn">𝕏</div>
+          <div class="soc-btn">in</div>
+          <div class="soc-btn">⌘</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══ LOGIN PAGE ══ -->
+<div class="page" id="page-login">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">TASKFLOW</div>
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-sub">Sign in to continue to your tasks</p>
+      <div class="err-msg" id="loginErr">Incorrect email or password.</div>
+      <div class="form-group"><label class="form-label">Email Address</label>
+        <input class="form-input" type="email" id="loginEmail" placeholder="you@example.com" /></div>
+      <div class="form-group"><label class="form-label">Password</label>
+        <input class="form-input" type="password" id="loginPass" placeholder="Enter your password"
+          onkeydown="if(event.key==='Enter')doLogin()" /></div>
+      <button class="auth-submit" onclick="doLogin()">Sign In →</button>
+      <div class="auth-divider">or</div>
+      <div class="auth-switch">Don't have an account? <button class="auth-switch-btn" onclick="showPage('register')">Create one free</button></div>
+      <div style="text-align:center;margin-top:14px;"><button class="auth-switch-btn" style="font-size:13px;color:var(--text-muted);font-weight:400;" onclick="goHome()">← Back to Home</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REGISTER PAGE ══ -->
+<div class="page" id="page-register">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">TASKFLOW</div>
+      <h2 class="auth-title">Create account</h2>
+      <p class="auth-sub">Free forever. No credit card required.</p>
+      <div class="err-msg" id="regErr"></div>
+      <div class="suc-msg" id="regSuc">✅ Account created! Redirecting to login…</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">First Name</label>
+          <input class="form-input" type="text" id="regFirst" placeholder="John" /></div>
+        <div class="form-group"><label class="form-label">Last Name</label>
+          <input class="form-input" type="text" id="regLast" placeholder="Doe" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email Address</label>
+        <input class="form-input" type="email" id="regEmail" placeholder="you@example.com" /></div>
+      <div class="form-group"><label class="form-label">Password</label>
+        <input class="form-input" type="password" id="regPass" placeholder="Minimum 6 characters" /></div>
+      <div class="form-group"><label class="form-label">Confirm Password</label>
+        <input class="form-input" type="password" id="regConf" placeholder="Repeat your password"
+          onkeydown="if(event.key==='Enter')doRegister()" /></div>
+      <button class="auth-submit" onclick="doRegister()">Create Account →</button>
+      <div class="auth-divider">or</div>
+      <div class="auth-switch">Already have an account? <button class="auth-switch-btn" onclick="showPage('login')">Sign in</button></div>
+      <div style="text-align:center;margin-top:14px;"><button class="auth-switch-btn" style="font-size:13px;color:var(--text-muted);font-weight:400;" onclick="goHome()">← Back to Home</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD PAGE ══ -->
+<div class="page dashboard-page" id="page-dashboard">
+  <div class="dash-wrapper">
+    <div class="dash-container">
+      <div class="dash-header">
+        <div>
+          <div class="dash-greeting">Hello, <span id="dashName">User</span> 👋</div>
+          <div class="dash-date" id="dashDate"></div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          Logout
+        </button>
+      </div>
+
+      <div class="d-stats-row">
+        <div class="d-stat"><div class="d-stat-val" id="sTotal">0</div><div class="d-stat-lbl">Total</div></div>
+        <div class="d-stat c-green"><div class="d-stat-val" id="sDone">0</div><div class="d-stat-lbl">Done</div></div>
+        <div class="d-stat c-accent"><div class="d-stat-val" id="sLeft">0</div><div class="d-stat-lbl">Remaining</div></div>
+      </div>
+
+      <div class="prog-wrap">
+        <div class="prog-head"><span class="prog-lbl">Overall Progress</span><span class="prog-pct" id="pPct">0%</span></div>
+        <div class="prog-track"><div class="prog-fill" id="pFill" style="width:0%"></div></div>
+      </div>
+
+      <!-- PIE CHART -->
+      <div class="pie-card" style="margin-bottom:16px;">
+        <div class="pie-card-title">📊 Task Breakdown</div>
+        <div style="display:flex;align-items:center;gap:20px;width:100%;">
+          <div class="pie-svg-wrap">
+            <svg id="pieChart" width="110" height="110" viewBox="0 0 110 110">
+              <circle id="pieBg" cx="55" cy="55" r="42" fill="none" stroke="var(--surface3)" stroke-width="16"/>
+              <circle id="pieDone" cx="55" cy="55" r="42" fill="none" stroke="url(#pieGrad)" stroke-width="16"
+                stroke-dasharray="0 264" stroke-dashoffset="0" style="transition:stroke-dasharray 0.6s cubic-bezier(0.34,1.56,0.64,1)"/>
+              <circle id="pieHigh" cx="55" cy="55" r="42" fill="none" stroke="var(--red)" stroke-width="16" stroke-opacity="0.7"
+                stroke-dasharray="0 264" stroke-dashoffset="0" style="transition:all 0.6s"/>
+              <defs>
+                <linearGradient id="pieGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00d4ff"/>
+                  <stop offset="100%" stop-color="#ff4fd8"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="pie-center-text">
+              <div class="pie-pct-big" id="piePct">0%</div>
+              <div class="pie-pct-lbl">Done</div>
+            </div>
+          </div>
+          <div class="pie-legend" style="flex:1;">
+            <div class="pie-leg-item"><div class="pie-leg-dot" style="background:var(--green)"></div>Completed<span class="pie-leg-val" id="legDone">0</span></div>
+            <div class="pie-leg-item"><div class="pie-leg-dot" style="background:var(--red)"></div>High Priority<span class="pie-leg-val" id="legHigh">0</span></div>
+            <div class="pie-leg-item"><div class="pie-leg-dot" style="background:var(--yellow)"></div>Medium<span class="pie-leg-val" id="legMed">0</span></div>
+            <div class="pie-leg-item"><div class="pie-leg-dot" style="background:var(--text-muted)"></div>Remaining<span class="pie-leg-val" id="legLeft">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inp-section">
+        <div class="inp-row">
+          <input class="task-input" type="text" id="taskInput" placeholder="Add a new task…" maxlength="180" onkeydown="if(event.key==='Enter')addTask()" />
+          <select class="pri-select" id="priSel">
+            <option value="medium">⚡ Medium</option>
+            <option value="high">🔴 High</option>
+            <option value="low">🟢 Low</option>
+          </select>
+          <button class="add-btn" onclick="addTask()">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></svg>Add
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-btn" onclick="setFilter('active',this)">Active</button>
+        <button class="filter-btn" onclick="setFilter('completed',this)">Completed</button>
+        <button class="filter-btn" onclick="setFilter('high',this)">🔴 High</button>
+        <button class="filter-btn" onclick="setFilter('medium',this)">⚡ Medium</button>
+        <button class="filter-btn" onclick="setFilter('low',this)">🟢 Low</button>
+      </div>
+
+      <div class="tasks-list" id="tasksList"></div>
+
+      <div class="bot-bar">
+        <span class="rem-text" id="remText"></span>
+        <button class="clr-btn" onclick="clearDone()">✕ Clear completed</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ AI CHATBOT FAB ══ -->
+<button class="ai-fab" id="aiFab" onclick="toggleChatbox()" title="Ask AI Assistant" style="display:none">✦</button>
+
+<!-- ══ AI CHATBOX ══ -->
+<div class="ai-chatbox" id="aiChatbox">
+  <div class="ai-chat-header">
+    <div class="ai-avatar">✦</div>
+    <div class="ai-header-info">
+      <div class="ai-header-name">Taskflow AI</div>
+      <div class="ai-header-status"><div class="ai-status-dot"></div>Online · Powered by Claude</div>
+    </div>
+    <button class="ai-close-btn" onclick="toggleChatbox()">✕</button>
+  </div>
+
+  <div class="ai-messages" id="aiMessages">
+    <div class="ai-msg">
+      <div class="ai-msg-avatar">✦</div>
+      <div class="ai-bubble">নমস্কার! 👋 আমি Taskflow AI। তোমার tasks নিয়ে যেকোনো প্রশ্ন করো, analyze করব, বা productivity tips দেব!</div>
+    </div>
+  </div>
+  <div class="ai-quick-chips" id="quickChips">
+    <div class="ai-chip" onclick="sendChip(this)">📊 Analyze my tasks</div>
+    <div class="ai-chip" onclick="sendChip(this)">🎯 What to focus on?</div>
+    <div class="ai-chip" onclick="sendChip(this)">💡 Tips to be productive</div>
+    <div class="ai-chip" onclick="sendChip(this)">⏱️ Time management help</div>
+  </div>
+  <div class="ai-chat-footer">
+    <input class="ai-chat-input" id="aiChatInput" placeholder="Ask anything…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAiMsg()}" />
+    <button class="ai-send-btn" id="aiSendBtn" onclick="sendAiMsg()">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9-7-9-7v5H3v4h9v5z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script src="script.js">
+
+</script>
+</body>
+</html>
