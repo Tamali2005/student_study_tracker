@@ -395,9 +395,7 @@
     return fallbacks[Math.floor(Math.random() * fallbacks.length)];
   }
 
-  let aiChatHistory = [];
-
-  async function sendAiMsg() {
+  function sendAiMsg() {
     const inp = document.getElementById('aiChatInput');
     const msg = inp.value.trim();
     if (!msg) return;
@@ -405,65 +403,18 @@
     inp.value = '';
     appendAiMsg('user', msg);
     document.getElementById('quickChips').style.display = 'none';
-    aiChatHistory.push({ role: 'user', content: msg });
 
     const sendBtn = document.getElementById('aiSendBtn');
     sendBtn.disabled = true;
     const typingDiv = appendAiMsg('bot', '', true);
 
-    // Build task context
-    const total  = tasks.length;
-    const done   = tasks.filter(t => t.done).length;
-    const left   = total - done;
-    const pct    = total ? Math.round((done / total) * 100) : 0;
-    const highT  = tasks.filter(t => t.pri === 'high'   && !t.done).map(t => t.text);
-    const medT   = tasks.filter(t => t.pri === 'medium' && !t.done).map(t => t.text);
-    const lowT   = tasks.filter(t => t.pri === 'low'    && !t.done).map(t => t.text);
-
-    const systemText = `You are Taskflow AI, a friendly productivity assistant inside a to-do app.
-Current task data:
-- Total: ${total}, Done: ${done} (${pct}%), Remaining: ${left}
-- High priority pending: ${highT.join(', ') || 'none'}
-- Medium priority pending: ${medT.join(', ') || 'none'}
-- Low priority pending: ${lowT.join(', ') || 'none'}
-Rules: Be concise (2-4 sentences). If user writes in Bengali, reply in Bengali. Use emojis naturally. Give actionable advice based on real task data.`;
-
-    // Build Gemini multi-turn contents array
-    const contents = [];
-    // System as first user turn
-    contents.push({ role: 'user', parts: [{ text: systemText }] });
-    contents.push({ role: 'model', parts: [{ text: 'Understood! I have full access to your task data. How can I help?' }] });
-    // Add conversation history
-    for (const m of aiChatHistory.slice(-8)) {
-      contents.push({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }]
-      });
-    }
-
-    let reply = '';
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: contents })
-      });
-
-      if (!res.ok) throw new Error('Server error');
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      reply = data.reply || '';
-      if (!reply) throw new Error('Empty response');
-
-    } catch (e) {
-      // Smart rule-based fallback
-      reply = getAIReply(msg);
-    }
-
-    typingDiv.remove();
-    appendAiMsg('bot', reply);
-    aiChatHistory.push({ role: 'assistant', content: reply });
-    if (aiChatHistory.length > 12) aiChatHistory = aiChatHistory.slice(-12);
-    sendBtn.disabled = false;
-    inp.focus();
+    // Simulate thinking delay (400–900ms)
+    const delay = 400 + Math.random() * 500;
+    setTimeout(() => {
+      const reply = getAIReply(msg);
+      typingDiv.remove();
+      appendAiMsg('bot', reply);
+      sendBtn.disabled = false;
+      inp.focus();
+    }, delay);
   }
