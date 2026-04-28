@@ -395,8 +395,6 @@
     return fallbacks[Math.floor(Math.random() * fallbacks.length)];
   }
 
-  const HF_KEY = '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';
-  const HF_MODEL = 'mistralai/Mistral-7B-Instruct-v0.3';
   let aiChatHistory = [];
 
   async function sendAiMsg() {
@@ -422,48 +420,43 @@
     const medT   = tasks.filter(t => t.pri === 'medium' && !t.done).map(t => t.text);
     const lowT   = tasks.filter(t => t.pri === 'low'    && !t.done).map(t => t.text);
 
-    const systemPrompt = `You are Taskflow AI, a friendly productivity assistant inside a to-do app.
+    const systemText = `You are Taskflow AI, a friendly productivity assistant inside a to-do app.
 Current task data:
 - Total: ${total}, Done: ${done} (${pct}%), Remaining: ${left}
 - High priority pending: ${highT.join(', ') || 'none'}
 - Medium priority pending: ${medT.join(', ') || 'none'}
 - Low priority pending: ${lowT.join(', ') || 'none'}
-Rules: Be concise (2-4 sentences). If user writes in Bengali, reply in Bengali. Use emojis naturally. Give actionable advice.`;
+Rules: Be concise (2-4 sentences). If user writes in Bengali, reply in Bengali. Use emojis naturally. Give actionable advice based on real task data.`;
 
-    // Mistral instruct format
-    let prompt = `<s>[INST] ${systemPrompt}\n\n`;
-    const history = aiChatHistory.slice(-6);
-    for (let i = 0; i < history.length - 1; i++) {
-      const m = history[i];
-      if (m.role === 'user') prompt += `${m.content} [/INST]`;
-      else prompt += ` ${m.content} </s><s>[INST] `;
+    // Build Gemini multi-turn contents array
+    const contents = [];
+    // System as first user turn
+    contents.push({ role: 'user', parts: [{ text: systemText }] });
+    contents.push({ role: 'model', parts: [{ text: 'Understood! I have full access to your task data. How can I help?' }] });
+    // Add conversation history
+    for (const m of aiChatHistory.slice(-8)) {
+      contents.push({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.content }]
+      });
     }
-    prompt += `${msg} [/INST]`;
 
     let reply = '';
     try {
-      const res = await fetch(`https://api-inference.huggingface.co/models/${HF_MODEL}`, {
+      const res = await fetch('/api/chat', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${HF_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          inputs: prompt,
-          parameters: { max_new_tokens: 200, temperature: 0.7, return_full_text: false }
-        })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: contents })
       });
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error('Server error');
       const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      reply = data.reply || '';
+      if (!reply) throw new Error('Empty response');
 
-      if (Array.isArray(data) && data[0]?.generated_text) {
-        reply = data[0].generated_text.trim().replace(/<s>|<\/s>|\[INST\]|\[\/INST\]/g, '').trim();
-      } else {
-        throw new Error(data.error || 'No response');
-      }
     } catch (e) {
-      // Smart rule-based fallback if API fails
+      // Smart rule-based fallback
       reply = getAIReply(msg);
     }
 
